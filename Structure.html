@@ -1,0 +1,86 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farm Frenzy - Memory Game</title>
+
+    <link rel="stylesheet" href="Design.css">
+</head>
+<body>
+
+    <main class="game">
+        <section id="mainMenu" class="main-menu">
+            <header class="title-sign">
+                <p class="eyebrow">Welcome to the farm</p>
+                <h1>🌾 Farm Frenzy 🐮</h1>
+                <p class="subtitle">Match all six pairs of farm friends!</p>
+            </header>
+            <p class="menu-instructions">Flip two cards at a time. Find every matching animal to earn points!</p>
+            <form id="playerForm" class="player-form">
+                <label for="playerName">Your name</label>
+                <input id="playerName" name="playerName" type="text" maxlength="20" autocomplete="nickname" placeholder="Enter your name" required>
+                <button id="playButton" class="action-button play-button" type="submit">▶ Play game</button>
+            </form>
+            <button id="menuLeaderboardButton" class="action-button secondary-button leaderboard-toggle" type="button" aria-expanded="false" aria-controls="leaderboard">🏆 Leaderboards</button>
+            <p id="menuMessage" class="menu-message" aria-live="polite"></p>
+        </section>
+
+        <section id="gameScreen" hidden>
+            <nav class="game-controls" aria-label="Game controls">
+                <button id="menuButton" class="action-button secondary-button" type="button">🏠 Main Menu</button>
+                <button id="gameLeaderboardButton" class="action-button secondary-button leaderboard-toggle" type="button" aria-expanded="false" aria-controls="leaderboard">🏆 Leaderboards</button>
+                <button id="restartButton" class="action-button" type="button">🔄 Restart</button>
+            </nav>
+
+            <header class="title-sign">
+                <p class="eyebrow">A little farmyard challenge</p>
+                <h1>🌾 Farm Frenzy 🐮</h1>
+                <p class="subtitle">Find the pairs! Earn 10 points per match and lose 1 point every 5 seconds.</p>
+            </header>
+
+            <div class="game-info" aria-label="Game score">
+                <p class="score"><span class="score-label">Moves</span><span id="moves">0</span></p>
+                <p class="score"><span class="score-label">Matches</span><span><span id="matches">0</span> / 6</span></p>
+                <p class="score"><span class="score-label">Score</span><span id="score">0</span></p>
+                <p class="score"><span class="score-label">Time</span><span id="time">0:00</span></p>
+            </div>
+
+            <section class="farm-sign" aria-label="Farmyard matching board">
+                <p class="sign-label">🌼 Farmyard Match Patch 🌼</p>
+                <div class="game-board" id="gameBoard" aria-label="Farm animal matching cards"></div>
+            </section>
+
+        </section>
+
+    </main>
+
+    <div id="completionBackdrop" class="completion-backdrop" hidden>
+        <section id="completionSummary" class="completion-summary" role="dialog" aria-modal="true" aria-labelledby="winnerHeading" hidden>
+            <button id="completionCloseButton" class="completion-close-button" type="button">Back to game</button>
+            <h2 id="winnerHeading">🎉 Congratulations, <span id="winnerName"></span>!</h2>
+            <p class="completion-message">You found every farm friend!</p>
+            <dl class="final-stats">
+                <div><dt>Score</dt><dd id="finalScore"></dd></div>
+                <div><dt>Moves</dt><dd id="finalMoves"></dd></div>
+                <div><dt>Time</dt><dd id="finalTime"></dd></div>
+            </dl>
+            <p id="saveMessage"></p>
+            <button id="retryButton" class="action-button play-button retry-button" type="button">🔄 Retry game</button>
+        </section>
+    </div>
+
+    <div id="leaderboardBackdrop" class="leaderboard-backdrop" hidden>
+        <section id="leaderboard" class="leaderboard" role="dialog" aria-modal="true" aria-labelledby="leaderboardTitle" hidden>
+            <button id="leaderboardBackButton" class="leaderboard-back-button" type="button" aria-label="Back">← Back</button>
+            <h2 id="leaderboardTitle">🏆 Players Who Played</h2>
+            <ol id="leaderboardList" class="leaderboard-list"></ol>
+            <p id="leaderboardEmpty" class="leaderboard-empty">No players yet. Complete a game to appear here!</p>
+        </section>
+    </div>
+
+    <script src="build.js"></script>
+
+</body>
+</html>
