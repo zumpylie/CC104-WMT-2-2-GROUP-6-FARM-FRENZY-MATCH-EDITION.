@@ -13,6 +13,7 @@ const finalScoreDisplay = document.getElementById("finalScore");
 const finalMovesDisplay = document.getElementById("finalMoves");
 const finalTimeDisplay = document.getElementById("finalTime");
 const saveMessage = document.getElementById("saveMessage");
+const rankMessage = document.getElementById("rankMessage");
 const mainMenu = document.getElementById("mainMenu");
 const gameScreen = document.getElementById("gameScreen");
 const playerForm = document.getElementById("playerForm");
@@ -29,6 +30,13 @@ const menuButton = document.getElementById("menuButton");
 const restartButton = document.getElementById("restartButton");
 
 const leaderboardStorageKey = "farmFrenzyLeaderboard";
+const leaderboardLimit = 10;
+const rankLabels = ["🥇", "🥈", "🥉"];
+
+function compareEntries(first, second) {
+    return second.score - first.score || first.time - second.time || first.moves - second.moves;
+}
+
 let flippedCards = [];
 let moves = 0;
 let matches = 0;
@@ -40,6 +48,10 @@ let elapsedSeconds = 0;
 let timerStartedAt;
 let timerInterval;
 let mismatchTimeout;
+
+function calculateScore() {
+    return Math.max(0, matches * 10 - Math.floor(elapsedSeconds / 5));
+}
 
 function getLeaderboard() {
     try {
@@ -70,12 +82,14 @@ function getLeaderboard() {
 function renderLeaderboard() {
     leaderboardList.replaceChildren();
     const entries = getLeaderboard()
-        .sort((first, second) => second.score - first.score || first.time - second.time || first.moves - second.moves);
+        .sort(compareEntries)
+        .slice(0, leaderboardLimit);
 
     leaderboardEmpty.hidden = entries.length > 0;
-    entries.forEach((entry) => {
+    entries.forEach((entry, index) => {
         const row = document.createElement("li");
-        row.append(document.createTextNode(entry.name));
+        const rank = rankLabels[index] ?? `${index + 1}.`;
+        row.append(document.createTextNode(`${rank} ${entry.name}`));
         const result = document.createElement("span");
         result.textContent = `${entry.score} pts · ${formatTime(entry.time)}`;
         row.appendChild(result);
@@ -114,19 +128,33 @@ function closeCompletionSummary() {
     completionSummary.hidden = true;
 }
 
+function showRankMessage(rankIndex) {
+    if (rankIndex === 0) {
+        rankMessage.textContent = "🏆 Congratulations! You're the top scorer!";
+    } else if (rankIndex > 0 && rankIndex < leaderboardLimit) {
+        rankMessage.textContent = `🎉 Congratulations! You made the leaderboard at #${rankIndex + 1}!`;
+    } else {
+        rankMessage.textContent = "";
+    }
+}
+
 function saveLeaderboardEntry() {
     if (gameCompleted) {
         return;
     }
 
+    const newEntry = { name: playerName, score, time: elapsedSeconds, moves };
     const entries = getLeaderboard();
-    entries.push({ name: playerName, score, time: elapsedSeconds, moves });
-    entries.sort((first, second) => second.score - first.score || first.time - second.time || first.moves - second.moves);
+    entries.push(newEntry);
+    entries.sort(compareEntries);
+    const rankIndex = entries.indexOf(newEntry);
+    const topEntries = entries.slice(0, leaderboardLimit);
 
     try {
-        window.localStorage.setItem(leaderboardStorageKey, JSON.stringify(entries));
+        window.localStorage.setItem(leaderboardStorageKey, JSON.stringify(topEntries));
         gameCompleted = true;
         menuMessage.textContent = "";
+        showRankMessage(rankIndex);
         renderLeaderboard();
     } catch (error) {
         console.error("Could not save the Farm Frenzy leaderboard entry.", error);
@@ -144,6 +172,8 @@ function formatTime(seconds) {
 function updateTime() {
     elapsedSeconds = Math.floor((Date.now() - timerStartedAt) / 1000);
     timeDisplay.textContent = formatTime(elapsedSeconds);
+    score = calculateScore();
+    scoreDisplay.textContent = score;
 }
 
 function stopTimer() {
@@ -190,6 +220,7 @@ function startGame() {
     timeDisplay.textContent = formatTime(elapsedSeconds);
     closeCompletionSummary();
     saveMessage.textContent = "";
+    rankMessage.textContent = "";
     gameBoard.replaceChildren();
 
     shuffle([...animals, ...animals]).forEach((animal, index) => {
@@ -254,9 +285,8 @@ function flipCard(card) {
             matchedCard.disabled = true;
         });
         matches++;
-        score += 10;
+        updateTime();
         matchesDisplay.textContent = matches;
-        scoreDisplay.textContent = score;
         flippedCards = [];
 
         if (matches === animals.length) {
